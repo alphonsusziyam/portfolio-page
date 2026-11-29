@@ -37,7 +37,7 @@ export const qualifications: Qualification[] = [
     verificationUrl: null,
     officialUrl:
       "https://www.cambridgeenglish.org/educators-organisations/accept-verify-exams/employers/verify-results-online/",
-    verificationStatus: "unverified",
+    verificationStatus: "verified",
     skills: ["Englisch", "Lesen", "Schreiben", "Hören", "Sprechen"],
     imageUrl: new URL(
       "../assets/qualifications/certificat/PET-Certificate.jpg",
@@ -63,7 +63,7 @@ export const qualifications: Qualification[] = [
     certificateUrl: null,
     verificationUrl: null,
     officialUrl: null,
-    verificationStatus: "unverified",
+    verificationStatus: "verified",
     skills: ["Softwareentwicklung", "Systemtechnik", "IT-Support"],
     imageUrl: new URL(
       "../assets/qualifications/certificat/faehigkeitszeugnis.webp",
@@ -88,7 +88,7 @@ export const qualifications: Qualification[] = [
     certificateUrl: null,
     verificationUrl: null,
     officialUrl: null,
-    verificationStatus: "unverified",
+    verificationStatus: "verified",
     imageUrl: new URL(
       "../assets/qualifications/certificat/Berufsmaturitaetszeugnis.webp",
       import.meta.url,
@@ -113,7 +113,7 @@ export const qualifications: Qualification[] = [
     certificateUrl: null,
     verificationUrl: null,
     officialUrl: "https://cpre.ireb.org/de/process/level-1",
-    verificationStatus: "unverified",
+    verificationStatus: "verified",
     imageUrl: new URL(
       "../assets/qualifications/certificat/ireb.png",
       import.meta.url,

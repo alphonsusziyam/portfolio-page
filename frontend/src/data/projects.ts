@@ -256,7 +256,7 @@ export const projects: Record<string, Project> = {
       },
     ],
 
-    demo: "https://saagi.free.nf/orderly",
+    //demo: "https://saagi.free.nf/orderly",
   },
 };
 
