@@ -230,7 +230,7 @@ export const faq: FaqEntry[] = [
     id: "contact",
     question: "Wie kann ich dich kontaktieren?",
     answer:
-      "Am einfachsten über den Kontaktbereich auf der Startseite oder über LinkedIn. Ich freue mich auf deine Nachricht.",
+      "Am einfachsten über das Kontaktformular auf der Startseite («Nachricht schreiben») oder über LinkedIn. Ich freue mich auf deine Nachricht.",
     keywords: [
       "kontakt",
       "kontaktieren",

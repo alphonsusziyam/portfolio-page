@@ -270,9 +270,10 @@ function hideBrokenImage(event: Event) {
             mich auf deine Nachricht.
           </p>
 
-          <a href="mailto:ziyam2@icloud.com" class="button primary">
-            E-Mail schreiben
-          </a>
+          <!-- data-contact-open öffnet das Kontakt-Popup (siehe ContactModal.vue) -->
+          <button type="button" class="button primary" data-contact-open>
+            Nachricht schreiben
+          </button>
         </div>
       </section>
     </main>

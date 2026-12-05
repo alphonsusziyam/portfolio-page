@@ -784,3 +784,317 @@
     }
   }
 }
+
+/* =========================================
+   MOBILE FULLSCREEN NAVIGATION – PREMIUM
+========================================= */
+
+@media (max-width: 700px) {
+  /* Navbar über dem Menü halten */
+  .navbar:has(.menu-button[aria-expanded="true"]) {
+    z-index: 400;
+  }
+
+  /* Hamburger / Close Button */
+  .menu-button {
+    position: relative;
+    z-index: 450;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    width: 44px;
+    height: 44px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: var(--surface);
+    cursor: pointer;
+  }
+
+  .menu-button span {
+    width: 20px;
+    height: 2px;
+
+    display: block;
+    border-radius: 4px;
+
+    background: var(--text);
+    transition:
+      transform 0.3s ease,
+      opacity 0.2s ease;
+  }
+
+  /* Hamburger wird zum X */
+  .menu-button[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .menu-button[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .menu-button[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* Fullscreen-Hintergrund */
+  .navbar nav#main-menu {
+    display: none;
+
+    position: fixed;
+    inset: 0;
+    z-index: 350;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    padding: calc(env(safe-area-inset-top, 0px) + 6.5rem) 2rem
+      calc(env(safe-area-inset-bottom, 0px) + 2rem);
+
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 0;
+
+    overflow-y: auto;
+
+    background:
+      radial-gradient(
+        circle at 90% 10%,
+        rgba(0, 229, 160, 0.1),
+        transparent 35%
+      ),
+      var(--background);
+  }
+
+  /* Dezentes Hintergrundelement */
+  .navbar nav#main-menu::before {
+    content: "NAVIGATION / 2026";
+
+    display: block;
+    margin-bottom: 1.5rem;
+
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+  }
+
+  /* Geöffnet */
+  .navbar nav#main-menu.open {
+    display: flex;
+    animation: mobileMenuIn 0.35s ease both;
+  }
+
+  @keyframes mobileMenuIn {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Einzelne Menüpunkte */
+  .navbar nav#main-menu a:not(.nav-contact) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+
+    width: 100%;
+    min-height: 76px;
+    padding: 1rem 0;
+
+    color: var(--text);
+    font-size: clamp(1.55rem, 7vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+
+    border-bottom: 1px solid var(--border);
+    transition:
+      color 0.2s ease,
+      padding-left 0.2s ease;
+  }
+
+  /* Nummerierung */
+  .navbar nav#main-menu a:nth-child(1)::before {
+    content: "01";
+  }
+
+  .navbar nav#main-menu a:nth-child(2)::before {
+    content: "02";
+  }
+
+  .navbar nav#main-menu a:nth-child(3)::before {
+    content: "03";
+  }
+
+  .navbar nav#main-menu a:nth-child(4)::before {
+    content: "04";
+  }
+
+  .navbar nav#main-menu a:not(.nav-contact)::before {
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  /* Aktiver Menüpunkt */
+  .navbar nav#main-menu a.router-link-active {
+    color: var(--accent-ink);
+  }
+
+  /* Hover / Touch */
+  .navbar nav#main-menu a:active {
+    padding-left: 0.5rem;
+    color: var(--accent-ink);
+  }
+
+  /* Kontakt nicht anzeigen */
+  .navbar nav#main-menu .nav-contact {
+    display: none;
+  }
+
+  /* Desktop-Unterstreichung entfernen */
+  .navbar nav#main-menu a::after {
+    display: none;
+  }
+}
+
+/* Weniger Animation bei entsprechender Systemeinstellung */
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .navbar nav#main-menu.open {
+    animation: none;
+  }
+
+  .menu-button span,
+  .navbar nav#main-menu a {
+    transition: none;
+  }
+}
+
+/* =========================================
+   PROFILBILD – MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+  .hero-portrait {
+    order: -1;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto 1.5rem;
+    display: flex;
+    justify-content: flex-start;
+    animation: none;
+  }
+
+  .portrait-glow {
+    display: none;
+  }
+
+  .portrait-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .portrait-card img {
+    width: 76px;
+    height: 76px;
+    min-width: 76px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+    border: 2px solid #00e5a0;
+  }
+
+  .portrait-card figcaption {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.3rem;
+    text-align: left;
+  }
+
+  .portrait-name {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .portrait-role {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: #a0a0a0;
+  }
+}
+
+/* Kleinere Smartphones */
+@media (max-width: 390px) {
+  .portrait-card img {
+    width: 66px;
+    height: 66px;
+    min-width: 66px;
+  }
+
+  .portrait-name {
+    font-size: 0.95rem;
+  }
+
+  .portrait-role {
+    font-size: 0.75rem;
+  }
+}
+
+/* =========================================
+   NAVBAR-LOGO – AZ MONOGRAMM
+   Das bisherige Menü- und Navbar-Layout bleibt bestehen.
+========================================= */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.logo-image {
+  display: block;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  object-fit: contain;
+}
+
+@media (max-width: 700px) {
+  .logo {
+    gap: 0;
+  }
+
+  .logo-image {
+    width: 46px;
+    height: 46px;
+    flex-basis: 46px;
+  }
+}
