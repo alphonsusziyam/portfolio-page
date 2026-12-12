@@ -20,6 +20,7 @@ export interface Qualification {
   imageUrl: string | null;
   logoUrl: string | null;
   grade: string | null;
+  googleDriveFileId: string | null;
 }
 
 export const qualifications: Qualification[] = [
@@ -28,17 +29,24 @@ export const qualifications: Qualification[] = [
     title: "Cambridge English B1",
     category: "language",
     issuer: "Cambridge English",
-    level: "B1",
+    level: "B1 – Preliminary (PET)",
     date: "06.01.2020",
     description:
-      "Englischqualifikation auf dem Niveau B1 des Gemeinsamen Europäischen Referenzrahmens für Sprachen.",
+      "Englischqualifikation auf dem Niveau B1 des Gemeinsamen Europäischen Referenzrahmens für Sprachen (GER). Nachweis grundlegender Englischkenntnisse in den Bereichen Lesen, Schreiben, Hören und Sprechen.",
     credentialId: null,
     certificateUrl: null,
-    verificationUrl: null,
+    verificationUrl:
+      "https://www.cambridgeenglish.org/educators-organisations/accept-verify-exams/higher-education-institutions/verify-results-online/",
     officialUrl:
       "https://www.cambridgeenglish.org/educators-organisations/accept-verify-exams/employers/verify-results-online/",
     verificationStatus: "verified",
-    skills: ["Englisch", "Lesen", "Schreiben", "Hören", "Sprechen"],
+    skills: [
+      "Englisch",
+      "Leseverständnis",
+      "Schreiben",
+      "Hörverständnis",
+      "Mündliche Kommunikation",
+    ],
     imageUrl: new URL(
       "../assets/qualifications/certificat/PET-Certificate.jpg",
       import.meta.url,
@@ -48,6 +56,7 @@ export const qualifications: Qualification[] = [
       import.meta.url,
     ).href,
     grade: "Grade A: Pass with Merit",
+    googleDriveFileId: "1M66CiY7z7wFURhuRb2U9AV4FqcFXQgWY",
   },
 
   {
@@ -55,16 +64,26 @@ export const qualifications: Qualification[] = [
     title: "Informatiker EFZ",
     category: "education",
     issuer: "Mittelschul- und Berufsbildungsamt des Kantons Bern",
-    level: "EFZ",
+    level: "Eidgenössisches Fähigkeitszeugnis (EFZ)",
     date: "07.01.2024",
     description:
-      "Berufliche Grundbildung in der Informatik mit Schwerpunkt Betriebsinformatik.",
+      "Abgeschlossene berufliche Grundbildung als Informatiker EFZ mit Schwerpunkt Betriebsinformatik. Vermittelt Kompetenzen in Softwareentwicklung, Systemtechnik, IT-Infrastruktur, Support und Betrieb von IT-Systemen.",
     credentialId: null,
     certificateUrl: null,
-    verificationUrl: null,
-    officialUrl: null,
+    verificationUrl: "",
+    officialUrl: "https://www.berufsbildung.ch/",
     verificationStatus: "verified",
-    skills: ["Softwareentwicklung", "Systemtechnik", "IT-Support"],
+    skills: [
+      "Softwareentwicklung",
+      "Systemtechnik",
+      "IT-Infrastruktur",
+      "IT-Support",
+      "Netzwerkadministration",
+      "Systemadministration",
+      "Datenbanken",
+      "Projektarbeit",
+      "Fehleranalyse und Troubleshooting",
+    ],
     imageUrl: new URL(
       "../assets/qualifications/certificat/faehigkeitszeugnis.webp",
       import.meta.url,
@@ -74,7 +93,9 @@ export const qualifications: Qualification[] = [
       import.meta.url,
     ).href,
     grade: "5.1 / 6",
+    googleDriveFileId: "1-v6QVHYfI-_ueghWAhp8iHJV9OYzzeJG",
   },
+
   {
     id: "berufsmaturitaet",
     title: "Berufsmaturitätszeugnis",
@@ -83,12 +104,22 @@ export const qualifications: Qualification[] = [
     level: "Berufsmaturität",
     date: "07.04.2024",
     description:
-      "Abschluss der Berufsmaturität als Ergänzung zur beruflichen Grundbildung.",
+      "Abgeschlossene Berufsmaturität als Ergänzung zur beruflichen Grundbildung. Vertiefte Allgemeinbildung mit Kompetenzen in Sprachen, Mathematik, Naturwissenschaften, Wirtschaft und Gesellschaft.",
     credentialId: null,
     certificateUrl: null,
     verificationUrl: null,
-    officialUrl: null,
+    officialUrl: "https://www.berufsbildung.ch/",
     verificationStatus: "verified",
+    skills: [
+      "Wirtschaft",
+      "Mathematik",
+      "Deutsch",
+      "Englisch",
+      "Französisch",
+      "Naturwissenschaften",
+      "Analytisches Denken",
+      "Wissenschaftliches Arbeiten",
+    ],
     imageUrl: new URL(
       "../assets/qualifications/certificat/Berufsmaturitaetszeugnis.webp",
       import.meta.url,
@@ -98,22 +129,34 @@ export const qualifications: Qualification[] = [
       import.meta.url,
     ).href,
     grade: "4.9 / 6",
-    skills: [],
+    googleDriveFileId: "1fIXlDLbE-Mt-UbyPB5SRMPEaYSZNKaSI",
   },
+
   {
     id: "ireb-foundation-level",
     title: "IREB Certified Professional for Requirements Engineering",
     category: "professional",
-    issuer: "Swiss Assosciation For Quality",
+    issuer: "Swiss Association for Quality (SAQ)",
     level: "Foundation Level (CPRE-FL)",
     date: "01.29.2026",
     description:
-      "Zertifizierung im Requirements Engineering mit Grundlagen der Anforderungsermittlung, Dokumentation, Validierung und Verwaltung von Anforderungen.",
+      "Internationale Zertifizierung im Requirements Engineering. Vermittelt grundlegende Methoden und Techniken zur systematischen Ermittlung, Dokumentation, Validierung und Verwaltung von Anforderungen in Software- und Systementwicklungsprojekten.",
     credentialId: null,
     certificateUrl: null,
     verificationUrl: null,
     officialUrl: "https://cpre.ireb.org/de/process/level-1",
     verificationStatus: "verified",
+    skills: [
+      "Requirements Engineering",
+      "Anforderungsermittlung",
+      "Anforderungsdokumentation",
+      "Anforderungsvalidierung",
+      "Anforderungsmanagement",
+      "Stakeholder-Analyse",
+      "Modellierung von Anforderungen",
+      "Softwareentwicklung",
+      "Projektmanagement",
+    ],
     imageUrl: new URL(
       "../assets/qualifications/certificat/ireb.png",
       import.meta.url,
@@ -121,12 +164,6 @@ export const qualifications: Qualification[] = [
     logoUrl: new URL("../assets/qualifications/logo/IREB.webp", import.meta.url)
       .href,
     grade: "74.58% / 100%",
-    skills: [
-      "Requirements Engineering",
-      "Anforderungsermittlung",
-      "Anforderungsdokumentation",
-      "Anforderungsvalidierung",
-      "Anforderungsmanagement",
-    ],
+    googleDriveFileId: "1Fb77JctAQIBZ8YkA9wctBp7vH9yTY2CN",
   },
 ];

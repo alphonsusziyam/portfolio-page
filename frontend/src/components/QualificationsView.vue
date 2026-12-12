@@ -10,6 +10,24 @@ const itemsPerPage = 6;
 
 const selectedCertificate = ref<string | null>(null);
 const selectedCertificateTitle = ref("");
+const selectedGoogleDriveFileId = ref<string | null>(null);
+const certificateView = ref<"template" | "original">("template");
+
+const drivePreviewUrl = computed(() => {
+  if (!selectedGoogleDriveFileId.value) return "";
+
+  return `https://drive.google.com/file/d/${encodeURIComponent(
+    selectedGoogleDriveFileId.value,
+  )}/preview`;
+});
+
+const driveViewUrl = computed(() => {
+  if (!selectedGoogleDriveFileId.value) return "";
+
+  return `https://drive.google.com/file/d/${encodeURIComponent(
+    selectedGoogleDriveFileId.value,
+  )}/view`;
+});
 
 const categories = [
   { value: "all", label: "Alle Kategorien" },
@@ -91,7 +109,15 @@ watch(totalPages, (pages) => {
 function formatDate(date: string | null) {
   if (!date) return "Datum nicht angegeben";
 
-  const parsedDate = new Date(date);
+  // Unterstützt sowohl ISO-Daten (YYYY-MM-DD) als auch DD.MM.YYYY.
+  const germanDateMatch = date.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+  const parsedDate = germanDateMatch
+    ? new Date(
+        Number(germanDateMatch[3]),
+        Number(germanDateMatch[2]) - 1,
+        Number(germanDateMatch[1]),
+      )
+    : new Date(date);
 
   if (Number.isNaN(parsedDate.getTime())) return date;
 
@@ -122,14 +148,18 @@ function resetFilters() {
   currentPage.value = 1;
 }
 
-function openCertificate(url: string, title: string) {
-  selectedCertificate.value = url;
-  selectedCertificateTitle.value = title;
+function openCertificate(item: (typeof qualifications)[number]) {
+  selectedCertificate.value = item.imageUrl ?? null;
+  selectedCertificateTitle.value = item.title;
+  selectedGoogleDriveFileId.value = item.googleDriveFileId ?? null;
+  certificateView.value = "template";
 }
 
 function closeCertificate() {
   selectedCertificate.value = null;
   selectedCertificateTitle.value = "";
+  selectedGoogleDriveFileId.value = null;
+  certificateView.value = "template";
 }
 </script>
 
@@ -295,7 +325,8 @@ function closeCertificate() {
               item.certificateUrl ||
               item.verificationUrl ||
               item.officialUrl ||
-              item.imageUrl
+              item.imageUrl ||
+              item.googleDriveFileId
             "
             class="card-details"
           >
@@ -311,10 +342,10 @@ function closeCertificate() {
 
             <div class="card-links">
               <button
-                v-if="item.imageUrl"
+                v-if="item.imageUrl || item.googleDriveFileId"
                 type="button"
                 class="card-link certificate-button"
-                @click="openCertificate(item.imageUrl, item.title)"
+                @click="openCertificate(item)"
               >
                 Zertifikat ansehen
                 <span aria-hidden="true">↗</span>
@@ -423,7 +454,7 @@ function closeCertificate() {
 
   <Teleport to="body">
     <div
-      v-if="selectedCertificate"
+      v-if="selectedCertificateTitle"
       class="certificate-modal"
       role="dialog"
       aria-modal="true"
@@ -434,7 +465,7 @@ function closeCertificate() {
       <div class="certificate-modal-content">
         <div class="certificate-modal-header">
           <div>
-            <p class="modal-eyebrow">ZERTIFIKAT</p>
+            <p class="modal-eyebrow">QUALIFIKATIONSNACHWEIS</p>
             <h2>{{ selectedCertificateTitle }}</h2>
           </div>
 
@@ -448,23 +479,72 @@ function closeCertificate() {
           </button>
         </div>
 
+        <div class="certificate-view-switch">
+          <button
+            type="button"
+            :class="{ active: certificateView === 'template' }"
+            @click="certificateView = 'template'"
+          >
+            <span aria-hidden="true">▤</span>
+            Muster-Zertifikat
+          </button>
+
+          <button
+            v-if="selectedGoogleDriveFileId"
+            type="button"
+            :class="{ active: certificateView === 'original' }"
+            @click="certificateView = 'original'"
+          >
+            <span aria-hidden="true">↗</span>
+            Original-Zertifikat
+            <span class="original-indicator" aria-hidden="true"></span>
+          </button>
+        </div>
+
         <div class="certificate-image-container">
-          <img
-            :src="selectedCertificate"
-            :alt="selectedCertificateTitle"
-            class="certificate-preview"
-          />
+          <div
+            v-if="certificateView === 'template'"
+            class="certificate-template-view"
+          >
+            <img
+              v-if="selectedCertificate"
+              :src="selectedCertificate"
+              :alt="selectedCertificateTitle"
+              class="certificate-preview"
+            />
+
+            <div v-else class="certificate-unavailable">
+              <span aria-hidden="true">▤</span>
+              <p>Keine Portfolio-Vorschau vorhanden.</p>
+            </div>
+          </div>
+
+          <div
+            v-else-if="certificateView === 'original' && drivePreviewUrl"
+            class="certificate-original-view"
+          >
+            <iframe
+              :src="drivePreviewUrl"
+              :title="`Original-Zertifikat: ${selectedCertificateTitle}`"
+              class="google-drive-frame"
+              allow="autoplay"
+              referrerpolicy="no-referrer"
+            ></iframe>
+          </div>
         </div>
 
         <div class="certificate-modal-footer">
           <a
-            :href="selectedCertificate"
+            v-if="certificateView === 'original' && driveViewUrl"
+            :href="driveViewUrl"
             target="_blank"
             rel="noopener noreferrer"
             class="modal-open-link"
           >
-            In neuem Tab öffnen ↗
+            In Google Drive öffnen ↗
           </a>
+
+          <span v-else class="modal-hint"> Portfolio-Vorschau </span>
 
           <button type="button" class="modal-done" @click="closeCertificate">
             Schliessen
