@@ -47,7 +47,11 @@ onBeforeUnmount(() => {
   <header class="navbar">
     <div class="nav-container">
       <RouterLink to="/" class="logo" @click="closeMenu">
-        <img src="../assets/az-logo.png" alt="AZ Logo" class="logo-image" />
+        <img
+          src="../assets/signature_logo.png"
+          alt="AZ Logo"
+          class="logo-image"
+        />
       </RouterLink>
 
       <button

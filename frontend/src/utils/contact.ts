@@ -3,6 +3,8 @@
  * Bewusst ohne Vue, damit sie einfach testbar bleibt.
  */
 
+import emailjs from "@emailjs/browser";
+
 export type ReasonValue = "project" | "job" | "other";
 
 export const REASONS: { value: ReasonValue; label: string }[] = [
@@ -34,8 +36,10 @@ export type ContactField =
 export type ContactErrors = Partial<Record<ContactField, string>>;
 
 export interface ContactConfig {
-  accessKey: string;
-  endpoint: string;
+  serviceId: string;
+  adminTemplateId: string;
+  senderTemplateId: string;
+  publicKey: string;
   providerName: string;
   fallbackEmail: string;
 }
@@ -77,10 +81,12 @@ export function validate(values: ContactValues): ContactErrors {
   const message = values.message.trim();
 
   if (!firstName) errors.firstName = "Bitte gib deinen Vornamen ein.";
-  else if (firstName.length > LIMITS.name) errors.firstName = `Maximal ${LIMITS.name} Zeichen.`;
+  else if (firstName.length > LIMITS.name)
+    errors.firstName = `Maximal ${LIMITS.name} Zeichen.`;
 
   if (!lastName) errors.lastName = "Bitte gib deinen Nachnamen ein.";
-  else if (lastName.length > LIMITS.name) errors.lastName = `Maximal ${LIMITS.name} Zeichen.`;
+  else if (lastName.length > LIMITS.name)
+    errors.lastName = `Maximal ${LIMITS.name} Zeichen.`;
 
   if (!email) errors.email = "Bitte gib deine E-Mail-Adresse ein.";
   else if (!EMAIL_PATTERN.test(email) || email.length > LIMITS.email) {
@@ -91,8 +97,10 @@ export function validate(values: ContactValues): ContactErrors {
     errors.reason = "Bitte wähle einen Grund aus.";
   } else if (values.reason === "other") {
     if (!otherReason) errors.otherReason = "Bitte nenne deinen Grund.";
-    else if (otherReason.length < 3) errors.otherReason = "Bitte etwas genauer (mindestens 3 Zeichen).";
-    else if (otherReason.length > LIMITS.otherReason) errors.otherReason = `Maximal ${LIMITS.otherReason} Zeichen.`;
+    else if (otherReason.length < 3)
+      errors.otherReason = "Bitte etwas genauer (mindestens 3 Zeichen).";
+    else if (otherReason.length > LIMITS.otherReason)
+      errors.otherReason = `Maximal ${LIMITS.otherReason} Zeichen.`;
   }
 
   if (message.length < LIMITS.messageMin) {
@@ -115,24 +123,29 @@ export function reasonText(values: ContactValues): string {
 }
 
 export function isConfigured(config: ContactConfig): boolean {
-  const key = config.accessKey.trim();
-
-  return key.length > 0 && !key.startsWith("DEIN_");
+  return Boolean(
+    config.serviceId.trim() &&
+    config.adminTemplateId.trim() &&
+    config.senderTemplateId.trim() &&
+    config.publicKey.trim(),
+  );
 }
 
-export function buildPayload(values: ContactValues, config: ContactConfig) {
+/**
+ * Variablen für beide EmailJS-Templates.
+ * Template 1: Empfänger (To Email im Dashboard = deine Adresse)
+ * Template 2: Absender (To Email im Dashboard = {{email}})
+ */
+export function buildTemplateParams(values: ContactValues) {
   const firstName = values.firstName.trim();
   const lastName = values.lastName.trim();
   const reason = reasonText(values);
 
   return {
-    access_key: config.accessKey.trim(),
-    subject: `Kontaktformular: ${reason} (${firstName} ${lastName})`,
-    from_name: "Portfolio-Kontaktformular",
     name: `${firstName} ${lastName}`,
-    email: values.email.trim(),
     vorname: firstName,
     nachname: lastName,
+    email: values.email.trim(),
     grund: reason,
     message: values.message.trim(),
   };
@@ -157,50 +170,59 @@ export function buildMailto(values: ContactValues, to: string): string {
 
 /* ---------- Schutz vor zu häufigem Senden ---------- */
 
-export function isThrottled(lastSent: number | null, now: number = Date.now()): boolean {
+export function isThrottled(
+  lastSent: number | null,
+  now: number = Date.now(),
+): boolean {
   return lastSent !== null && now - lastSent < THROTTLE_MS;
 }
 
-/* ---------- Senden ---------- */
+/* ---------- Senden über EmailJS ---------- */
 
 export type SendResult =
-  | { ok: true }
-  | { ok: false; reason: "not-configured" | "network" | "rejected"; message?: string };
+  | { ok: true; confirmationSent: boolean }
+  | { ok: false; reason: "not-configured" | "admin-failed"; message?: string };
 
 export async function sendContact(
   values: ContactValues,
   config: ContactConfig,
-  fetchImpl: typeof fetch = fetch,
-  timeoutMs = 10_000,
 ): Promise<SendResult> {
   if (!isConfigured(config)) {
     return { ok: false, reason: "not-configured" };
   }
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const templateParams = buildTemplateParams(values);
+  const options = { publicKey: config.publicKey.trim() };
 
+  // Zuerst die eigentliche Anfrage an dich senden.
   try {
-    const response = await fetchImpl(config.endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(buildPayload(values, config)),
-      signal: controller.signal,
-    });
-
-    const data = (await response.json().catch(() => null)) as {
-      success?: boolean;
-      message?: string;
-    } | null;
-
-    if (response.ok && data?.success === true) {
-      return { ok: true };
-    }
-
-    return { ok: false, reason: "rejected", message: data?.message };
+    await emailjs.send(
+      config.serviceId.trim(),
+      config.adminTemplateId.trim(),
+      templateParams,
+      options,
+    );
   } catch {
-    return { ok: false, reason: "network" };
-  } finally {
-    clearTimeout(timer);
+    return {
+      ok: false,
+      reason: "admin-failed",
+      message:
+        "Deine Nachricht konnte leider nicht gesendet werden. Bitte versuche es später erneut.",
+    };
+  }
+
+  // Danach eine Bestätigung an den Besucher senden.
+  // Falls nur diese zweite E-Mail fehlschlägt, gilt die Anfrage trotzdem als zugestellt.
+  try {
+    await emailjs.send(
+      config.serviceId.trim(),
+      config.senderTemplateId.trim(),
+      templateParams,
+      options,
+    );
+
+    return { ok: true, confirmationSent: true };
+  } catch {
+    return { ok: true, confirmationSent: false };
   }
 }
