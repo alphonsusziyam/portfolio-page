@@ -144,12 +144,13 @@ async function submit() {
   if (result.reason === "not-configured") {
     errorMessage.value =
       "Das Formular ist noch nicht eingerichtet. Bitte versuche es später erneut.";
-  } else if (result.reason === "network") {
+  } else if (result.reason === "admin-failed") {
     errorMessage.value =
-      "Keine Verbindung zum Versanddienst. Bitte prüfe deine Verbindung und versuche es erneut.";
+      "Der Versanddienst konnte die Nachricht nicht annehmen. Bitte versuche es später erneut.";
   } else {
     errorMessage.value =
-      result.message ?? "Der Versanddienst hat die Nachricht nicht angenommen.";
+      result.message ??
+      "Beim Versand ist ein Fehler aufgetreten. Bitte versuche es erneut.";
   }
 }
 
